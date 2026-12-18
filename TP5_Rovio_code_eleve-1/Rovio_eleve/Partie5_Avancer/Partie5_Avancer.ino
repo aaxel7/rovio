@@ -4,8 +4,8 @@
 #include <Ethernet.h>
 #include "Rovio.h"
 
-byte mac[] = { 0x90, 0xA2, 0xDA, 0x00, 0x80, 0x52 };  // à remplacer
-IPAddress ipShield(192, 168, 0, 50);                  // à adapter
+byte mac[] = { 0x90, 0xA2, 0xDA, 0x4F, 0xB5, 0xC3 };  // à remplacer
+IPAddress ipShield(192, 168, 0, 5);                  // à adapter
 IPAddress ipRovio(192, 168, 0, 10);                   // 10 ou 20
 
 EthernetClient client;
