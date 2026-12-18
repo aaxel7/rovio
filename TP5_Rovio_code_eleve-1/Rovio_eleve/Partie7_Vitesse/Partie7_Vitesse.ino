@@ -23,7 +23,9 @@ void loop() {
     rovio.avancer();
     delay(1000);
     rovio.setvitesse(15);   // 15 : ignoré
+    rovio.setvitesse(1)
     rovio.reculer();
+    
     delay(1000);
     delay(3000);
 }

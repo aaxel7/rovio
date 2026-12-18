@@ -6,7 +6,7 @@
 
 byte mac[] = { 0x90, 0xA2, 0xDA, 0x4F, 0xB5, 0xC3 };  // à remplacer
 IPAddress ipShield(192, 168, 0, 5);                  // à adapter
-IPAddress ipRovio(192, 168, 0, 10);                   // 10 ou 20
+IPAddress ipRovio(192, 168, 0, 20);                   // 10 ou 20
 
 EthernetClient client;
 Rovio rovio(client, ipRovio);
@@ -19,7 +19,7 @@ void setup() {
 }
 
 void loop() {
-    
+
     rovio.avancer();
     delay(3000);
 }
