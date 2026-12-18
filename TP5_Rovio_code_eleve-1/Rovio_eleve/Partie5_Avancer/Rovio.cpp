@@ -1,81 +1,108 @@
 #include "Rovio.h"
 
 Rovio::Rovio(EthernetClient& client, const IPAddress& ip)
-    :_client(client),_ip(ip)
+    : _client(client), _ip(ip), _vitesse(5) // Vitesse par défaut (entre 1 et 10)
 {
-    // corps vide
 }
 
 Rovio::~Rovio() {
-    // à compléter
+    if (_client.connected()) {
+        _client.stop();
+    }
 }
 
 // Ouvre la connexion et envoie la requête. La connexion reste ouverte.
 bool Rovio::envoyer(const String& commande) {
-    String requette;
-    requette += "GET /rev.cgi?Cmd=nav&action=18&speed=";
-    requette += String(_vitesse);
-    requette += "&drive=";
-    requette += commande;
-    requette += " HTTP/1.1\r\n\r\n";
     if (_client.connect(_ip, 80)) {
-        _client.println(requette);
-	    delay(100);
-        
-	    while (_client.available()) {
-                Serial.print((char)_client.read());   // réponse du Rovio
-            }
+        _client.print("GET ");
+        _client.print(commande);
+        _client.println(" HTTP/1.1");
+        _client.print("Host: ");
+        _client.println(_ip);
+        _client.println("Connection: close");
+        _client.println();
+
+        delay(100);
+        return true; // Succès de l'envoi
     } else {
         Serial.println("Rovio injoignable");
+        return false; // Échec
     }
-    return false;
 }
 
 bool Rovio::deplacer(int sens) {
-        envoyer(String(sens));
-        _client.stop();
+    String url = "/rev.cgi?Cmd=nav&action=18&drive=" + String(sens) + "&speed=" + String(_vitesse);
+    bool succes = envoyer(url);
 
+    while (_client.available()) {
+        Serial.print((char)_client.read()); // Affiche la réponse du Rovio
+    }
+    _client.stop();
 
-    return false;
+    return succes;
 }
 
 bool Rovio::avancer() {
-    deplacer(1);
-    return false;   // à compléter
+    return deplacer(1);
 }
 
 bool Rovio::reculer() {
-    deplacer(2);
-    return false;   // à compléter
+    return deplacer(2);
 }
 
 bool Rovio::gauche() {
-    deplacer(3);
-    return false;   // à compléter
+    return deplacer(3); // Ou 5 pour rotation gauche sur place selon le modèle
 }
 
 bool Rovio::droite() {
-    deplacer(4);
-    return false;   // à compléter
+    return deplacer(4); // Ou 6 pour rotation droite sur place
 }
 
 bool Rovio::arreter() {
-    deplacer(0);
-    return false;   // à compléter
+    return deplacer(0);
 }
 
 bool Rovio::retourbase() {
-    // à compléter
-    return false;
+    // action=13 correspond à GoHome dans l'API Rovio
+    bool succes = envoyer("/rev.cgi?Cmd=nav&action=13");
+    _client.stop();
+    return succes;
 }
 
 void Rovio::setvitesse(int vitesse) {
-    _vitesse = vitesse;
-    // à compléter
+    // La vitesse du Rovio est comprise entre 1 (rapide) et 10 (lent)
+    if (vitesse < 1) {
+        _vitesse = 1;
+    } else if (vitesse > 10) {
+        _vitesse = 10;
+    } else {
+        _vitesse = vitesse;
+    }
 }
 
 // Renvoie le niveau de batterie, ou -1 en cas d'échec
 int Rovio::lirebatterie() {
-    // à compléter
+    // action=1 renvoie le rapport d'état complet (incluant "battery=XXX")
+    if (!envoyer("/rev.cgi?Cmd=nav&action=1")) {
+        return -1;
+    }
+
+    String reponse = "";
+    unsigned long timeout = millis();
+    while (_client.connected() && millis() - timeout < 1000) {
+        while (_client.available()) {
+            char c = _client.read();
+            reponse += c;
+        }
+    }
+    _client.stop();
+
+    // Recherche de la chaîne "battery=" dans la réponse HTTP
+    int index = reponse.indexOf("battery=");
+    if (index != -1) {
+        String valStr = reponse.substring(index + 8); // 8 = longueur de "battery="
+        return valStr.toInt(); // Extrait l'entier correspondant au niveau
+    }
+
     return -1;
 }
