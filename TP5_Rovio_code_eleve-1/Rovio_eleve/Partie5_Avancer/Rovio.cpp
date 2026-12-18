@@ -72,9 +72,9 @@ bool Rovio::retourbase() {
 void Rovio::setvitesse(int vitesse) {
     // La vitesse du Rovio est comprise entre 1 (rapide) et 10 (lent)
     if (vitesse < 1) {
-        _vitesse = 1;
+        Serial.println("Vitesse trop basse");
     } else if (vitesse > 10) {
-        _vitesse = 10;
+        Serial.println("Vitesse trop haute");
     } else {
         _vitesse = vitesse;
     }
