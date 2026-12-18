@@ -21,6 +21,7 @@ bool Rovio::envoyer(const String& commande) {
     if (_client.connect(_ip, 80)) {
         _client.println(requette);
 	    delay(100);
+        
 	    while (_client.available()) {
                 Serial.print((char)_client.read());   // réponse du Rovio
             }
