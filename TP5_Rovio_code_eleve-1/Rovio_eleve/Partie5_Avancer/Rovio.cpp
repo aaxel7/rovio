@@ -1,7 +1,7 @@
 #include "Rovio.h"
 
 Rovio::Rovio(EthernetClient& client, const IPAddress& ip)
-    : _client(client), _ip(ip), _vitesse(5) // Vitesse par défaut (entre 1 et 10)
+    : _client(client), _ip(ip), _vitesse(5)
 {
 }
 
@@ -11,7 +11,7 @@ Rovio::~Rovio() {
     }
 }
 
-// Ouvre la connexion et envoie la requête. La connexion reste ouverte.
+
 bool Rovio::envoyer(const String& commande) {
     if (_client.connect(_ip, 80)) {
         _client.print("GET ");
@@ -23,10 +23,10 @@ bool Rovio::envoyer(const String& commande) {
         _client.println();
 
         delay(100);
-        return true; // Succès de l'envoi
+        return true;
     } else {
         Serial.println("Rovio injoignable");
-        return false; // Échec
+        return false;
     }
 }
 
@@ -35,7 +35,7 @@ bool Rovio::deplacer(int sens) {
     bool succes = envoyer(url);
 
     while (_client.available()) {
-        Serial.print((char)_client.read()); // Affiche la réponse du Rovio
+        Serial.print((char)_client.read());
     }
     _client.stop();
 
@@ -51,11 +51,11 @@ bool Rovio::reculer() {
 }
 
 bool Rovio::gauche() {
-    return deplacer(3); // Ou 5 pour rotation gauche sur place selon le modèle
+    return deplacer(3);
 }
 
 bool Rovio::droite() {
-    return deplacer(4); // Ou 6 pour rotation droite sur place
+    return deplacer(4);
 }
 
 bool Rovio::arreter() {
@@ -63,26 +63,20 @@ bool Rovio::arreter() {
 }
 
 bool Rovio::retourbase() {
-    // action=13 correspond à GoHome dans l'API Rovio
     bool succes = envoyer("/rev.cgi?Cmd=nav&action=13");
     _client.stop();
     return succes;
 }
 
 void Rovio::setvitesse(int vitesse) {
-    // La vitesse du Rovio est comprise entre 1 (rapide) et 10 (lent)
-    if (vitesse < 1) {
-        _vitesse = 1;
-    } else if (vitesse > 10) {
-        _vitesse = 10;
+    if (vitesse<1 or vitesse>10) {
+        Serial.println("Vitesse: Invalide");
     } else {
         _vitesse = vitesse;
     }
 }
 
-// Renvoie le niveau de batterie, ou -1 en cas d'échec
 int Rovio::lirebatterie() {
-    // action=1 renvoie le rapport d'état complet (incluant "battery=XXX")
     if (!envoyer("/rev.cgi?Cmd=nav&action=1")) {
         return -1;
     }
@@ -97,11 +91,10 @@ int Rovio::lirebatterie() {
     }
     _client.stop();
 
-    // Recherche de la chaîne "battery=" dans la réponse HTTP
     int index = reponse.indexOf("battery=");
     if (index != -1) {
-        String valStr = reponse.substring(index + 8); // 8 = longueur de "battery="
-        return valStr.toInt(); // Extrait l'entier correspondant au niveau
+        String valStr = reponse.substring(index + 8);
+        return valStr.toInt();
     }
 
     return -1;
