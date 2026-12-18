@@ -19,6 +19,7 @@ void setup() {
 }
 
 void loop() {
+    
     rovio.avancer();
     delay(3000);
 }
