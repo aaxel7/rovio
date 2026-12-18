@@ -17,8 +17,11 @@ class Rovio {
     void setvitesse(int vitesse);
     int  lirebatterie();
   private:
-    // à compléter : les 3 attributs
-    // à compléter : prototypes de deplacer() et envoyer()
+    bool deplacer(int sens);
+    bool envoyer(const String& commande);
+    EthernetClient _client;;
+    IPAddress _ip;
+    int _vitesse;
 };
 
 #endif
