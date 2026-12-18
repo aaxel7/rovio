@@ -12,19 +12,18 @@ Rovio::~Rovio() {
 
 // Ouvre la connexion et envoie la requête. La connexion reste ouverte.
 bool Rovio::envoyer(const String& commande) {
-    String requete;
-    requete += "GET /rev.cgi?Cmd=nav&action=18&speed=";
-    requete += String(_vitesse);
-    requete += "&drive=";
-    requete += commande;
-    requete += " HTTP/1.1\r\n\r\n";
+    String requette;
+    requette += "GET /rev.cgi?Cmd=nav&action=18&speed=";
+    requette += String(_vitesse);
+    requette += "&drive=";
+    requette += commande;
+    requette += " HTTP/1.1\r\n\r\n";
     if (_client.connect(_ip, 80)) {
-        _client.println(commande);
-	_client.println(); 
-	delay(100);
-	while (_client.available()) {
-            Serial.print((char)_client.read());   // réponse du Rovio
-        }
+        _client.println(requette);
+	    delay(100);
+	    while (_client.available()) {
+                Serial.print((char)_client.read());   // réponse du Rovio
+            }
     } else {
         Serial.println("Rovio injoignable");
     }
